@@ -25,11 +25,69 @@ IF YOU ARE SEEING THIS - 👋
     <meta name="msapplication-TileColor" content="#050505">
     <meta name="theme-color" content="#050505">
 
+    <!-- H7-ATP Guard -->
+    <script src="js/h7-atp.js" h7-atp-auto></script>
+
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        #h7-boot-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background-color: #050505;
+            padding: 20px;
+            font-family: "Source Code Pro", monospace;
+            color: #25ff00;
+            text-shadow: 0 0 2px rgba(203, 254, 182, 0.7);
+            letter-spacing: 0.06em;
+            font-size: clamp(0.85rem, 2.4vw, 1.12rem);
+            line-height: 1.6rem;
+            user-select: none;
+            overflow: hidden;
+            transition: opacity 0.35s ease;
+        }
+        #h7-boot-overlay.boot-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #h7-boot-overlay .boot-line {
+            display: block;
+            margin-bottom: 6px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 1.6rem;
+        }
+        #h7-boot-overlay .boot-dim {
+            color: rgba(255, 255, 255, 0.72);
+            text-shadow: none;
+            font-size: 0.92em;
+        }
+        #h7-boot-overlay .boot-ok {
+            color: #25ff00;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(37, 255, 0, 0.75);
+        }
+        #h7-boot-overlay .boot-cursor {
+            display: inline-block;
+            width: 0.6em;
+            height: 1.05em;
+            background: #25ff00;
+            vertical-align: -0.15em;
+            margin-left: 3px;
+            box-shadow: 0 0 4px rgba(203, 254, 182, 0.8);
+            animation: Cursor_cursor__2bnRT 1.2s infinite;
+        }
+    </style>
 </head>
 
 <body>
+    <!-- Snappy H7 Boot Sequence Overlay (auto-skips on session restore or click/key) -->
+    <div id="h7-boot-overlay" aria-hidden="true">
+        <div id="h7-boot-log"></div>
+    </div>
+
     <div id="cursor-tooltip">CTRL + CLICK TO OPEN LINK</div>
 
     <div id="floating-counter"></div>
@@ -38,6 +96,150 @@ IF YOU ARE SEEING THIS - 👋
         <div id="chat-history"></div>
         <div class="line active-line"><span class="prompt"></span><span class="text"></span><span id="main-cursor" class="Cursor_cursor__2bnRT cursor cursor-start">&lt;?&gt;</span><input type="text" id="mobile-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
     </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var overlay = document.getElementById("h7-boot-overlay");
+            var logEl = document.getElementById("h7-boot-log");
+            if (!overlay || !logEl) return;
+
+            // Skip boot intro if restoring an active H7 room session
+            try {
+                if (sessionStorage.getItem("tt_access_phrase")) {
+                    overlay.remove();
+                    return;
+                }
+            } catch (e) {}
+
+            var finished = false;
+            var cursor = document.createElement("span");
+            cursor.className = "boot-cursor";
+
+            function finishBoot() {
+                if (finished) return;
+                finished = true;
+                window.removeEventListener("keydown", skipHandler, true);
+                overlay.classList.add("boot-hidden");
+                setTimeout(function () {
+                    if (overlay.parentNode) overlay.remove();
+                }, 360);
+            }
+
+            function skipHandler(e) {
+                if (finished) return;
+                // Let H7-ATP passphrase typing work if needed, but skip intro on Enter/Space/Escape
+                if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    finishBoot();
+                }
+            }
+
+            window.addEventListener("keydown", skipHandler, true);
+            overlay.addEventListener("click", finishBoot, { once: true });
+
+            var sequence = [
+                { text: "systemctl start h7-commsd", typed: true, prompt: true, delay: 140 },
+                { text: "● h7-commsd.service - H7 Ephemeral Encrypted Relay", cls: "", delay: 95 },
+                { text: "  Cipher : AES-256-GCM // Storage: /dev/null // TTL: 24H", cls: "boot-dim", delay: 85 },
+                { text: "  Guard  : H7-ATP <!-?> [ARMED] // Snitches: 0", cls: "boot-dim", delay: 95 },
+                { text: "  Route  : ghost-node-07 -> #comms (no logs, no receipts)", cls: "boot-dim", delay: 110 },
+                { text: "mount --ephemeral /mnt/rendezvous", typed: true, prompt: true, delay: 140 },
+                { buffer: true }
+            ];
+
+            var idx = 0;
+
+            function runBufferAnimation() {
+                if (finished) return;
+                var line = document.createElement("div");
+                line.className = "boot-line";
+                logEl.appendChild(line);
+
+                var frames = [
+                    "CONNECTION BUFFERING [##--------] 20%",
+                    "CONNECTION BUFFERING [#####-----] 52%",
+                    "CONNECTION BUFFERING [########--] 84%",
+                    "CONNECTION BUFFERING [##########] 100%"
+                ];
+                var f = 0;
+                line.textContent = frames[0];
+                line.appendChild(cursor);
+
+                var timer = setInterval(function () {
+                    if (finished) {
+                        clearInterval(timer);
+                        return;
+                    }
+                    f++;
+                    if (f < frames.length) {
+                        line.textContent = frames[f];
+                        line.appendChild(cursor);
+                    } else {
+                        clearInterval(timer);
+                        setTimeout(function () {
+                            if (finished) return;
+                            var okLine = document.createElement("div");
+                            okLine.className = "boot-line boot-ok";
+                            okLine.textContent = ">> CONNECTION SUCCESSFUL. TERMINAL READY <?>";
+                            okLine.appendChild(cursor);
+                            logEl.appendChild(okLine);
+                            setTimeout(finishBoot, 480);
+                        }, 160);
+                    }
+                }, 170);
+            }
+
+            function nextStep() {
+                if (finished) return;
+                if (idx >= sequence.length) {
+                    finishBoot();
+                    return;
+                }
+
+                var step = sequence[idx++];
+                if (step.buffer) {
+                    runBufferAnimation();
+                    return;
+                }
+
+                var line = document.createElement("div");
+                line.className = "boot-line" + (step.cls ? " " + step.cls : "");
+                logEl.appendChild(line);
+
+                if (step.typed) {
+                    if (step.prompt) {
+                        var p = document.createElement("span");
+                        p.className = "sys-prompt";
+                        p.textContent = ">";
+                        line.appendChild(p);
+                    }
+                    line.appendChild(cursor);
+                    var c = 0;
+                    var typer = setInterval(function () {
+                        if (finished) {
+                            clearInterval(typer);
+                            return;
+                        }
+                        if (c < step.text.length) {
+                            cursor.insertAdjacentText("beforebegin", step.text.charAt(c++));
+                        } else {
+                            clearInterval(typer);
+                            setTimeout(nextStep, step.delay);
+                        }
+                    }, 18);
+                } else {
+                    line.textContent = step.text;
+                    line.appendChild(cursor);
+                    setTimeout(nextStep, step.delay);
+                }
+            }
+
+            nextStep();
+        })();
+    </script>
 
     <script type="module" src="js/app.js"></script>
 </body>

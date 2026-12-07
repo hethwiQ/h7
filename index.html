@@ -3,8 +3,8 @@
 <!----
 _   _  _____ _____  _   _  _    _  _____  _   __
 | | | ||  ___|_   _|| | | || |  | ||_   _|| | / /
-| |_| || |__   | |  | |_| || |  | |  | |  | |/ / 
-|  _  ||  __|  | |  |  _  || |/\| |  | |  |    \ 
+| |_| || |__   | |  | |_| || |  | |  | |  | |/ /
+|  _  ||  __|  | |  |  _  || |/\| |  | |  |    \
 | | | || |___  | |  | | | |\  /\  / _| |_ | |\  \
 \_| |_/\____/  \_/  \_| |_/ \/  \/  \___/ \_| \_/
 IF YOU ARE SEEING THIS - 👋
@@ -12,6 +12,8 @@ IF YOU ARE SEEING THIS - 👋
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.gstatic.com https://cdn.jsdelivr.net https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self';">
+
     <title>&lt;?&gt;</title>
     <meta property="og:title" content="&lt;?&gt;">
     <meta property="og:type" content="website">
@@ -25,71 +27,65 @@ IF YOU ARE SEEING THIS - 👋
     <meta name="msapplication-TileColor" content="#050505">
     <meta name="theme-color" content="#050505">
 
-    <!-- H7-ATP Guard -->
+    <!-- H7-ATP v2.0 Guard -->
     <script src="js/h7-atp.js" h7-atp-auto></script>
 
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+        integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
 
     <style>
-        #h7-boot-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 9998;
-            background-color: #050505;
-            padding: 20px;
-            font-family: "Source Code Pro", monospace;
-            color: #25ff00;
+        #h7-boot-overlay, #h7-offline-overlay {
+            position: fixed; inset: 0; background-color: #050505; padding: 20px;
+            font-family: "Source Code Pro", monospace; color: #25ff00;
             text-shadow: 0 0 2px rgba(203, 254, 182, 0.7);
-            letter-spacing: 0.06em;
-            font-size: clamp(0.85rem, 2.4vw, 1.12rem);
-            line-height: 1.6rem;
-            user-select: none;
-            overflow: hidden;
+            letter-spacing: 0.06em; font-size: clamp(0.85rem, 2.4vw, 1.12rem);
+            line-height: 1.6rem; user-select: none; overflow: hidden;
             transition: opacity 0.35s ease;
         }
-        #h7-boot-overlay.boot-hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-        #h7-boot-overlay .boot-line {
-            display: block;
-            margin-bottom: 6px;
-            white-space: pre-wrap;
-            word-break: break-word;
-            min-height: 1.6rem;
-        }
-        #h7-boot-overlay .boot-dim {
-            color: rgba(255, 255, 255, 0.72);
-            text-shadow: none;
-            font-size: 0.92em;
-        }
-        #h7-boot-overlay .boot-ok {
-            color: #25ff00;
-            font-weight: 700;
-            text-shadow: 0 0 8px rgba(37, 255, 0, 0.75);
-        }
+        #h7-boot-overlay { z-index: 9998; }
+        #h7-boot-overlay.boot-hidden { opacity: 0; pointer-events: none; }
+        #h7-boot-overlay .boot-line { display: block; margin-bottom: 6px; white-space: pre-wrap; word-break: break-word; min-height: 1.6rem; }
+        #h7-boot-overlay .boot-dim { color: rgba(255, 255, 255, 0.72); text-shadow: none; font-size: 0.92em; }
+        #h7-boot-overlay .boot-ok { color: #25ff00; font-weight: 700; text-shadow: 0 0 8px rgba(37, 255, 0, 0.75); }
         #h7-boot-overlay .boot-cursor {
-            display: inline-block;
-            width: 0.6em;
-            height: 1.05em;
-            background: #25ff00;
-            vertical-align: -0.15em;
-            margin-left: 3px;
-            box-shadow: 0 0 4px rgba(203, 254, 182, 0.8);
+            display: inline-block; width: 0.6em; height: 1.05em; background: #25ff00;
+            vertical-align: -0.15em; margin-left: 3px; box-shadow: 0 0 4px rgba(203, 254, 182, 0.8);
             animation: Cursor_cursor__2bnRT 1.2s infinite;
         }
+        #h7-offline-overlay {
+            z-index: 10000; display: none; align-items: center; justify-content: center;
+            background: rgba(5, 5, 5, 0.94); backdrop-filter: blur(3px);
+        }
+        #h7-offline-overlay.visible { display: flex; }
+        .offline-box {
+            max-width: 520px; width: 100%; border: 1px dashed rgba(255, 51, 51, 0.6);
+            padding: 28px 24px; background: #070707; text-align: left;
+        }
+        .offline-tag { color: #ff3333; font-size: 0.8rem; margin-bottom: 10px; text-shadow: 0 0 6px rgba(255, 51, 51, 0.5); }
+        .offline-msg { color: rgba(255, 255, 255, 0.82); font-size: 0.86rem; text-shadow: none; line-height: 1.6; }
     </style>
 </head>
 
 <body>
-    <!-- Snappy H7 Boot Sequence Overlay (auto-skips on session restore or click/key) -->
     <div id="h7-boot-overlay" aria-hidden="true">
         <div id="h7-boot-log"></div>
     </div>
 
-    <div id="cursor-tooltip">CTRL + CLICK TO OPEN LINK</div>
+    <!-- Live Mid-Session Offline Overlay (preserves keys & session while disconnected) -->
+    <div id="h7-offline-overlay" role="alert" aria-live="assertive">
+        <div class="offline-box">
+            <div class="offline-tag">[ERR_NO_CARRIER // CONNECTION LOST]</div>
+            <div class="offline-msg" id="h7-offline-msg">
+                Network uplink dropped mid-session. Your keys remain safe in RAM — waiting for signal to return...
+            </div>
+        </div>
+    </div>
 
+    <div id="cursor-tooltip">CTRL + CLICK TO OPEN LINK</div>
     <div id="floating-counter"></div>
 
     <div class="term-green" id="terminal">
@@ -97,150 +93,7 @@ IF YOU ARE SEEING THIS - 👋
         <div class="line active-line"><span class="prompt"></span><span class="text"></span><span id="main-cursor" class="Cursor_cursor__2bnRT cursor cursor-start">&lt;?&gt;</span><input type="text" id="mobile-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
     </div>
 
-    <script>
-        (function () {
-            "use strict";
-
-            var overlay = document.getElementById("h7-boot-overlay");
-            var logEl = document.getElementById("h7-boot-log");
-            if (!overlay || !logEl) return;
-
-            // Skip boot intro if restoring an active H7 room session
-            try {
-                if (sessionStorage.getItem("tt_access_phrase")) {
-                    overlay.remove();
-                    return;
-                }
-            } catch (e) {}
-
-            var finished = false;
-            var cursor = document.createElement("span");
-            cursor.className = "boot-cursor";
-
-            function finishBoot() {
-                if (finished) return;
-                finished = true;
-                window.removeEventListener("keydown", skipHandler, true);
-                overlay.classList.add("boot-hidden");
-                setTimeout(function () {
-                    if (overlay.parentNode) overlay.remove();
-                }, 360);
-            }
-
-            function skipHandler(e) {
-                if (finished) return;
-                // Let H7-ATP passphrase typing work if needed, but skip intro on Enter/Space/Escape
-                if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
-                    e.stopImmediatePropagation();
-                    e.preventDefault();
-                    finishBoot();
-                }
-            }
-
-            window.addEventListener("keydown", skipHandler, true);
-            overlay.addEventListener("click", finishBoot, { once: true });
-
-            var sequence = [
-                { text: "systemctl start h7-commsd", typed: true, prompt: true, delay: 140 },
-                { text: "● h7-commsd.service - H7 Ephemeral Encrypted Relay", cls: "", delay: 95 },
-                { text: "  Cipher : AES-256-GCM // Storage: /dev/null // TTL: 24H", cls: "boot-dim", delay: 85 },
-                { text: "  Guard  : H7-ATP <!-?> [ARMED] // Snitches: 0", cls: "boot-dim", delay: 95 },
-                { text: "  Route  : ghost-node-07 -> #comms (no logs, no receipts)", cls: "boot-dim", delay: 110 },
-                { text: "mount --ephemeral /mnt/rendezvous", typed: true, prompt: true, delay: 140 },
-                { buffer: true }
-            ];
-
-            var idx = 0;
-
-            function runBufferAnimation() {
-                if (finished) return;
-                var line = document.createElement("div");
-                line.className = "boot-line";
-                logEl.appendChild(line);
-
-                var frames = [
-                    "CONNECTION BUFFERING [##--------] 20%",
-                    "CONNECTION BUFFERING [#####-----] 52%",
-                    "CONNECTION BUFFERING [########--] 84%",
-                    "CONNECTION BUFFERING [##########] 100%"
-                ];
-                var f = 0;
-                line.textContent = frames[0];
-                line.appendChild(cursor);
-
-                var timer = setInterval(function () {
-                    if (finished) {
-                        clearInterval(timer);
-                        return;
-                    }
-                    f++;
-                    if (f < frames.length) {
-                        line.textContent = frames[f];
-                        line.appendChild(cursor);
-                    } else {
-                        clearInterval(timer);
-                        setTimeout(function () {
-                            if (finished) return;
-                            var okLine = document.createElement("div");
-                            okLine.className = "boot-line boot-ok";
-                            okLine.textContent = ">> CONNECTION SUCCESSFUL. TERMINAL READY <?>";
-                            okLine.appendChild(cursor);
-                            logEl.appendChild(okLine);
-                            setTimeout(finishBoot, 480);
-                        }, 160);
-                    }
-                }, 170);
-            }
-
-            function nextStep() {
-                if (finished) return;
-                if (idx >= sequence.length) {
-                    finishBoot();
-                    return;
-                }
-
-                var step = sequence[idx++];
-                if (step.buffer) {
-                    runBufferAnimation();
-                    return;
-                }
-
-                var line = document.createElement("div");
-                line.className = "boot-line" + (step.cls ? " " + step.cls : "");
-                logEl.appendChild(line);
-
-                if (step.typed) {
-                    if (step.prompt) {
-                        var p = document.createElement("span");
-                        p.className = "sys-prompt";
-                        p.textContent = ">";
-                        line.appendChild(p);
-                    }
-                    line.appendChild(cursor);
-                    var c = 0;
-                    var typer = setInterval(function () {
-                        if (finished) {
-                            clearInterval(typer);
-                            return;
-                        }
-                        if (c < step.text.length) {
-                            cursor.insertAdjacentText("beforebegin", step.text.charAt(c++));
-                        } else {
-                            clearInterval(typer);
-                            setTimeout(nextStep, step.delay);
-                        }
-                    }, 18);
-                } else {
-                    line.textContent = step.text;
-                    line.appendChild(cursor);
-                    setTimeout(nextStep, step.delay);
-                }
-            }
-
-            nextStep();
-        })();
-    </script>
-
+    <script src="js/boot.js" defer></script>
     <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -911,7 +911,7 @@ function setupRoomEnvironment() {
 
             const promptEl = document.createElement("span");
             promptEl.className = "prompt";
-            promptEl.textContent = data.pq ? "⚛> " : "> ";
+            promptEl.textContent = data.pq ? "◉> " : "> ";
             newLine.appendChild(promptEl);
 
             if (res.ok && res.localTime) {

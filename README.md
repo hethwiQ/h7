@@ -48,9 +48,9 @@ Operators can execute Linux-style shell commands directly within the terminal in
 
 ## Desktop Edition (Portable Windows App)
 
-The terminal is also available as a standalone, portable Windows executable (`.exe`). It utilizes an Electron wrapper featuring native Windows 11 Acrylic blur, stripped developer menus for strict tamper-resistance, and active network polling for offline survival.
+The terminal is also available as a lightweight, standalone portable Windows executable (`.exe`). Built with **Rust & Tauri v2** (using native Windows Edge WebView2).
 
 **How to use:**
 1. Navigate to the [Releases page](https://github.com/hethwiQ/h7/releases) on this repository.
-2. Download the latest release (e.g., **`H7-Comms 2.6.0.exe`**).
+2. Download the latest release (e.g., **`H7-Comms-3.0.0.exe`**).
 3. No installation required. Drop the single file on your desktop or a pen drive and double-click to execute instantly.
